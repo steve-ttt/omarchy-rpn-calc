@@ -20,8 +20,11 @@ Ui.BarWidget {
         || Quickshell.env("HOME") + "/.local/state"
     readonly property string statePath: stateHome + "/omarchy-rpn-calc.json"
 
-    implicitWidth: button.implicitWidth
-    implicitHeight: button.implicitHeight
+    // Cross-axis is the bar thickness. Along the bar the icon keeps its own
+    // length. Ui.BarWidget already exposes vertical, barSize, and fixedEdge
+    // from PluginBarApi; the host forces a vertical slot's width to barSize.
+    implicitWidth: root.vertical ? root.barSize : button.implicitWidth
+    implicitHeight: root.vertical ? button.implicitHeight : root.barSize
 
     function open() { opened = true }
     function close() { calculator.dismiss() }
@@ -96,6 +99,21 @@ Ui.BarWidget {
 
     Ui.WidgetButton {
         id: button
+        // Fill the bar thickness. Along the bar, stay against fixedEdge when
+        // the slot is longer than the glyph; a matching slot leaves it at 0,
+        // which is where a horizontal icon already sits.
+        width: root.vertical ? root.barSize : implicitWidth
+        height: root.vertical ? implicitHeight : root.barSize
+        x: !root.vertical && root.width > width
+            ? (root.fixedEdge === "end" ? root.width - width
+                : root.fixedEdge === "start" ? 0
+                : Math.round((root.width - width) / 2))
+            : 0
+        y: root.vertical && root.height > height
+            ? (root.fixedEdge === "end" ? root.height - height
+                : root.fixedEdge === "start" ? 0
+                : Math.round((root.height - height) / 2))
+            : 0
         bar: root.bar
         text: "󰃬"
         tooltipText: "RPN Calculator"
